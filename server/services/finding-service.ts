@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { evaluateReadiness, type ReadinessInput } from "./readiness-service";
 
 type FindingRow = {
   id: number;
@@ -17,6 +18,12 @@ type FindingRow = {
 
 type ScopeAssetLinkRow = {
   scope_asset_id: number;
+};
+
+type PolicyRuleRow = {
+  rule_type: string;
+  title: string;
+  description: string;
 };
 
 export type CreateFindingRequest = {
@@ -45,6 +52,11 @@ export type FindingResponse = {
   impactStatement: string;
   affectedAssetSummary: string;
   linkedScopeAssetIds: number[];
+  readiness: {
+    ready: boolean;
+    blockers: string[];
+    warnings: string[];
+  };
   createdAt: string;
   updatedAt: string;
 };
@@ -111,6 +123,19 @@ export function createFindingService(db: Database.Database): FindingService {
     order by scope_asset_id
   `);
 
+  const selectPolicyRules = db.prepare(`
+    select rule_type, title, description
+    from policy_rules
+    where program_id = ?
+    order by id
+  `);
+
+  const selectEvidenceCount = db.prepare(`
+    select count(*) as count
+    from evidence_items
+    where finding_id = ?
+  `);
+
   const create = db.transaction((input: CreateFindingRequest): FindingResponse => {
     const now = new Date().toISOString();
     const result = insertFinding.run({
@@ -123,6 +148,23 @@ export function createFindingService(db: Database.Database): FindingService {
     for (const scopeAssetId of [...new Set(input.linkedScopeAssetIds)]) {
       insertFindingScopeAsset.run(findingId, scopeAssetId);
     }
+
+    const evidenceRow = selectEvidenceCount.get(findingId) as { count: number } | undefined;
+    const policyRules = selectPolicyRules.all(input.programId) as PolicyRuleRow[];
+    const readinessInput: ReadinessInput = {
+      title: input.title,
+      summary: input.summary,
+      reproductionSteps: input.reproductionSteps,
+      impactStatement: input.impactStatement,
+      evidenceCount: evidenceRow?.count ?? 0,
+      linkedScopeAssetIds: [...new Set(input.linkedScopeAssetIds)],
+      policyRules: policyRules.map((rule) => ({
+        ruleType: rule.rule_type,
+        title: rule.title,
+        description: rule.description,
+      })),
+    };
+    const readiness = evaluateReadiness(readinessInput);
 
     insertActivity.run(
       actor,
@@ -156,6 +198,7 @@ export function createFindingService(db: Database.Database): FindingService {
       impactStatement: finding.impact_statement,
       affectedAssetSummary: finding.affected_asset_summary,
       linkedScopeAssetIds: linkedScopeAssets.map((asset) => asset.scope_asset_id),
+      readiness,
       createdAt: finding.created_at,
       updatedAt: finding.updated_at,
     };

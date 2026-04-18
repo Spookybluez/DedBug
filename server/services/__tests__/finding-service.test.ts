@@ -47,6 +47,15 @@ describe("finding service", () => {
       impactStatement: "Private billing data is exposed.",
       affectedAssetSummary: "Billing page and invoices",
       linkedScopeAssetIds: [1],
+      readiness: {
+        ready: false,
+        blockers: [
+          "Attach at least one evidence item before submission.",
+        ],
+        warnings: [
+          "Check exclusion: No spam",
+        ],
+      },
     });
 
     const linkedAssets = db
