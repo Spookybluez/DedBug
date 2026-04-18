@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { createApp } from "../../app";
 import { createInMemoryDb } from "../../db";
+import { createFindingService } from "../../services/finding-service";
 import { createProgramService } from "../../services/program-service";
 
 describe("program routes", () => {
@@ -8,6 +9,7 @@ describe("program routes", () => {
     const db = createInMemoryDb();
     const app = createApp({
       programService: createProgramService(db),
+      findingService: createFindingService(db),
     });
 
     const response = await app.inject({

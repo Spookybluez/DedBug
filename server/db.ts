@@ -8,14 +8,17 @@ function loadSchema() {
   return fs.readFileSync(schemaPath, "utf8");
 }
 
-export function createDb(filename: string) {
+function initializeDatabase(filename: string) {
   const db = new Database(filename);
+  db.pragma("foreign_keys = ON");
   db.exec(loadSchema());
   return db;
 }
 
+export function createDb(filename: string) {
+  return initializeDatabase(filename);
+}
+
 export function createInMemoryDb() {
-  const db = new Database(":memory:");
-  db.exec(loadSchema());
-  return db;
+  return initializeDatabase(":memory:");
 }

@@ -164,6 +164,15 @@ describe("program service", () => {
     });
   });
 
+  test("enforces foreign key constraints in sqlite", () => {
+    const db = createInMemoryDb();
+
+    expect(() =>
+      db.prepare("insert into scope_assets (program_id, asset_type, identifier, notes) values (?, ?, ?, ?)")
+        .run(999, "domain", "invalid.example.com", "")
+    ).toThrow();
+  });
+
   test("rolls back the program transaction when a child insert fails", () => {
     const db = createInMemoryDb();
     db.exec(`

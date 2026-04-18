@@ -5,7 +5,7 @@ import type {
   FindingResponse,
   FindingService,
 } from "../contracts/findings";
-import { evaluateReadiness, type ReadinessInput } from "./readiness-service";
+import { createFindingReadinessService, type FindingReadinessService } from "./finding-readiness-service";
 
 type FindingRow = {
   id: number;
@@ -24,12 +24,6 @@ type FindingRow = {
 
 type ScopeAssetLinkRow = {
   scope_asset_id: number;
-};
-
-type PolicyRuleRow = {
-  rule_type: string;
-  title: string;
-  description: string;
 };
 
 function mapFindingRowToResponse(
@@ -55,34 +49,10 @@ function mapFindingRowToResponse(
   };
 }
 
-function buildReadiness(input: {
-  programId: number;
-  summary: string;
-  reproductionSteps: string;
-  impactStatement: string;
-  linkedScopeAssetIds: number[];
-  selectPolicyRules: (programId: number) => PolicyRuleRow[];
-  selectEvidenceCount: (findingId: number) => number;
-  findingId: number;
-}): FindingReadiness {
-  const policyRules = input.selectPolicyRules(input.programId);
-  const readinessInput: ReadinessInput = {
-    summary: input.summary,
-    reproductionSteps: input.reproductionSteps,
-    impactStatement: input.impactStatement,
-    evidenceCount: input.selectEvidenceCount(input.findingId),
-    linkedScopeAssetIds: [...new Set(input.linkedScopeAssetIds)],
-    policyRules: policyRules.map((rule) => ({
-      ruleType: rule.rule_type,
-      title: rule.title,
-      description: rule.description,
-    })),
-  };
-
-  return evaluateReadiness(readinessInput);
-}
-
-export function createFindingService(db: Database.Database): FindingService {
+export function createFindingService(
+  db: Database.Database,
+  readinessService: FindingReadinessService = createFindingReadinessService(db),
+): FindingService {
   const insertFinding = db.prepare(`
     insert into findings (
       program_id,
@@ -140,19 +110,6 @@ export function createFindingService(db: Database.Database): FindingService {
     order by scope_asset_id
   `);
 
-  const selectPolicyRules = db.prepare(`
-    select rule_type, title, description
-    from policy_rules
-    where program_id = ?
-    order by id
-  `);
-
-  const selectEvidenceCount = db.prepare(`
-    select count(*) as count
-    from evidence_items
-    where finding_id = ?
-  `);
-
   const create = db.transaction((input: CreateFindingRequest): FindingResponse => {
     const now = new Date().toISOString();
     const result = insertFinding.run({
@@ -166,18 +123,13 @@ export function createFindingService(db: Database.Database): FindingService {
       insertFindingScopeAsset.run(findingId, scopeAssetId);
     }
 
-    const readiness = buildReadiness({
+    const readiness = readinessService.assembleForFinding({
+      findingId,
       programId: input.programId,
       summary: input.summary,
       reproductionSteps: input.reproductionSteps,
       impactStatement: input.impactStatement,
       linkedScopeAssetIds: input.linkedScopeAssetIds,
-      selectPolicyRules: (programId) => selectPolicyRules.all(programId) as PolicyRuleRow[],
-      selectEvidenceCount: (id) => {
-        const row = selectEvidenceCount.get(id) as { count: number } | undefined;
-        return row?.count ?? 0;
-      },
-      findingId,
     });
 
     insertActivity.run(

@@ -6,7 +6,7 @@ import type { FindingService } from "./contracts/findings";
 
 type AppDependencies = {
   programService: ProgramService;
-  findingService?: FindingService;
+  findingService: FindingService;
 };
 
 export function createApp(deps: AppDependencies) {
@@ -19,9 +19,7 @@ export function createApp(deps: AppDependencies) {
   });
 
   registerProgramRoutes(app, deps.programService);
-  if (deps.findingService) {
-    registerFindingRoutes(app, deps.findingService);
-  }
+  registerFindingRoutes(app, deps.findingService);
 
   return app;
 }
