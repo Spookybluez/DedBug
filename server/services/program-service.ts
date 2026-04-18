@@ -1,34 +1,5 @@
 import type Database from "better-sqlite3";
-
-export type ScopeAssetInput = {
-  assetType: string;
-  identifier: string;
-  notes?: string;
-};
-
-export type PolicyRuleInput = {
-  ruleType: string;
-  title: string;
-  description: string;
-};
-
-export type CreateProgramInput = {
-  name: string;
-  platform: string;
-  programUrl: string;
-  disclosurePolicySummary: string;
-  rewardNotes: string;
-  responseSlaNotes: string;
-  deadlineAt: string;
-  scopeAssets: ScopeAssetInput[];
-  policyRules: PolicyRuleInput[];
-};
-
-export type ProgramRecord = CreateProgramInput & {
-  id: number;
-  createdAt: string;
-  updatedAt: string;
-};
+import type { CreateProgramRequest, ProgramResponse } from "../contracts/programs";
 
 export function createProgramService(db: Database.Database) {
   const insertProgram = db.prepare(`
@@ -65,7 +36,7 @@ export function createProgramService(db: Database.Database) {
     values (?, ?, ?, ?)
   `);
 
-  const create = db.transaction((input: CreateProgramInput) => {
+  const create = db.transaction((input: CreateProgramRequest): ProgramResponse => {
     const now = new Date().toISOString();
     const result = insertProgram.run({ ...input, now });
     const programId = Number(result.lastInsertRowid);

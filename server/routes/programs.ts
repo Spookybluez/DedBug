@@ -1,13 +1,13 @@
 import type { FastifyInstance } from "fastify";
-import type { CreateProgramInput, ProgramRecord } from "../services/program-service";
+import type { CreateProgramRequest, ProgramResponse } from "../contracts/programs";
 
 type ProgramService = {
-  create(input: CreateProgramInput): ProgramRecord;
+  create(input: CreateProgramRequest): ProgramResponse;
 };
 
 type ProgramsRoute = {
-  Body: CreateProgramInput;
-  Reply: ProgramRecord;
+  Body: CreateProgramRequest;
+  Reply: ProgramResponse;
 };
 
 export function registerProgramRoutes(app: FastifyInstance, programService: ProgramService) {
