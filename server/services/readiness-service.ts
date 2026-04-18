@@ -5,7 +5,6 @@ export type PolicyRule = {
 };
 
 export type ReadinessInput = {
-  title: string;
   summary: string;
   reproductionSteps: string;
   impactStatement: string;

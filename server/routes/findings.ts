@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import type { CreateFindingRequest, FindingResponse, FindingService } from "../services/finding-service";
+import type { CreateFindingRequest, FindingResponse, FindingService } from "../contracts/findings";
 
 type FindingsRoute = {
   Body: CreateFindingRequest;

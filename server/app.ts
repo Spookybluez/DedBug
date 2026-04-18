@@ -2,7 +2,7 @@ import Fastify from "fastify";
 import { registerProgramRoutes } from "./routes/programs";
 import { registerFindingRoutes } from "./routes/findings";
 import type { ProgramService } from "./contracts/programs";
-import type { FindingService } from "./services/finding-service";
+import type { FindingService } from "./contracts/findings";
 
 type AppDependencies = {
   programService: ProgramService;

@@ -1,4 +1,10 @@
 import type Database from "better-sqlite3";
+import type {
+  CreateFindingRequest,
+  FindingReadiness,
+  FindingResponse,
+  FindingService,
+} from "../contracts/findings";
 import { evaluateReadiness, type ReadinessInput } from "./readiness-service";
 
 type FindingRow = {
@@ -26,44 +32,55 @@ type PolicyRuleRow = {
   description: string;
 };
 
-export type CreateFindingRequest = {
-  programId: number;
-  title: string;
-  summary: string;
-  severity: string;
-  confidence: string;
-  status: string;
-  reproductionSteps: string;
-  impactStatement: string;
-  affectedAssetSummary: string;
-  linkedScopeAssetIds: number[];
-  actor?: string;
-};
-
-export type FindingResponse = {
-  id: number;
-  programId: number;
-  title: string;
-  summary: string;
-  severity: string;
-  confidence: string;
-  status: string;
-  reproductionSteps: string;
-  impactStatement: string;
-  affectedAssetSummary: string;
-  linkedScopeAssetIds: number[];
-  readiness: {
-    ready: boolean;
-    blockers: string[];
-    warnings: string[];
+function mapFindingRowToResponse(
+  finding: FindingRow,
+  linkedScopeAssets: ScopeAssetLinkRow[],
+  readiness: FindingReadiness,
+): FindingResponse {
+  return {
+    id: finding.id,
+    programId: finding.program_id,
+    title: finding.title,
+    summary: finding.summary,
+    severity: finding.severity,
+    confidence: finding.confidence,
+    status: finding.status,
+    reproductionSteps: finding.reproduction_steps,
+    impactStatement: finding.impact_statement,
+    affectedAssetSummary: finding.affected_asset_summary,
+    linkedScopeAssetIds: linkedScopeAssets.map((asset) => asset.scope_asset_id),
+    readiness,
+    createdAt: finding.created_at,
+    updatedAt: finding.updated_at,
   };
-  createdAt: string;
-  updatedAt: string;
-};
+}
 
-export type FindingService = {
-  create(input: CreateFindingRequest): FindingResponse;
-};
+function buildReadiness(input: {
+  programId: number;
+  summary: string;
+  reproductionSteps: string;
+  impactStatement: string;
+  linkedScopeAssetIds: number[];
+  selectPolicyRules: (programId: number) => PolicyRuleRow[];
+  selectEvidenceCount: (findingId: number) => number;
+  findingId: number;
+}): FindingReadiness {
+  const policyRules = input.selectPolicyRules(input.programId);
+  const readinessInput: ReadinessInput = {
+    summary: input.summary,
+    reproductionSteps: input.reproductionSteps,
+    impactStatement: input.impactStatement,
+    evidenceCount: input.selectEvidenceCount(input.findingId),
+    linkedScopeAssetIds: [...new Set(input.linkedScopeAssetIds)],
+    policyRules: policyRules.map((rule) => ({
+      ruleType: rule.rule_type,
+      title: rule.title,
+      description: rule.description,
+    })),
+  };
+
+  return evaluateReadiness(readinessInput);
+}
 
 export function createFindingService(db: Database.Database): FindingService {
   const insertFinding = db.prepare(`
@@ -149,22 +166,19 @@ export function createFindingService(db: Database.Database): FindingService {
       insertFindingScopeAsset.run(findingId, scopeAssetId);
     }
 
-    const evidenceRow = selectEvidenceCount.get(findingId) as { count: number } | undefined;
-    const policyRules = selectPolicyRules.all(input.programId) as PolicyRuleRow[];
-    const readinessInput: ReadinessInput = {
-      title: input.title,
+    const readiness = buildReadiness({
+      programId: input.programId,
       summary: input.summary,
       reproductionSteps: input.reproductionSteps,
       impactStatement: input.impactStatement,
-      evidenceCount: evidenceRow?.count ?? 0,
-      linkedScopeAssetIds: [...new Set(input.linkedScopeAssetIds)],
-      policyRules: policyRules.map((rule) => ({
-        ruleType: rule.rule_type,
-        title: rule.title,
-        description: rule.description,
-      })),
-    };
-    const readiness = evaluateReadiness(readinessInput);
+      linkedScopeAssetIds: input.linkedScopeAssetIds,
+      selectPolicyRules: (programId) => selectPolicyRules.all(programId) as PolicyRuleRow[],
+      selectEvidenceCount: (id) => {
+        const row = selectEvidenceCount.get(id) as { count: number } | undefined;
+        return row?.count ?? 0;
+      },
+      findingId,
+    });
 
     insertActivity.run(
       actor,
@@ -186,22 +200,7 @@ export function createFindingService(db: Database.Database): FindingService {
       throw new Error("finding insert failed");
     }
 
-    return {
-      id: finding.id,
-      programId: finding.program_id,
-      title: finding.title,
-      summary: finding.summary,
-      severity: finding.severity,
-      confidence: finding.confidence,
-      status: finding.status,
-      reproductionSteps: finding.reproduction_steps,
-      impactStatement: finding.impact_statement,
-      affectedAssetSummary: finding.affected_asset_summary,
-      linkedScopeAssetIds: linkedScopeAssets.map((asset) => asset.scope_asset_id),
-      readiness,
-      createdAt: finding.created_at,
-      updatedAt: finding.updated_at,
-    };
+    return mapFindingRowToResponse(finding, linkedScopeAssets, readiness);
   });
 
   return {

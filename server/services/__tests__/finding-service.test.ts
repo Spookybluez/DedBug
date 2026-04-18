@@ -20,6 +20,9 @@ describe("finding service", () => {
       scopeAssets: [{ assetType: "domain", identifier: "app.example.com", notes: "Primary" }],
       policyRules: [{ ruleType: "exclusion", title: "No spam", description: "Mass spam prohibited" }],
     });
+    const scopeAsset = db
+      .prepare("select id from scope_assets where program_id = ? order by id limit 1")
+      .get(program.id) as { id: number };
 
     const finding = findingService.create({
       programId: program.id,
@@ -31,7 +34,7 @@ describe("finding service", () => {
       reproductionSteps: "1. Log in\n2. Change invoice id",
       impactStatement: "Private billing data is exposed.",
       affectedAssetSummary: "Billing page and invoices",
-      linkedScopeAssetIds: [1],
+      linkedScopeAssetIds: [scopeAsset.id],
       actor: "tester",
     });
 
@@ -46,7 +49,7 @@ describe("finding service", () => {
       reproductionSteps: "1. Log in\n2. Change invoice id",
       impactStatement: "Private billing data is exposed.",
       affectedAssetSummary: "Billing page and invoices",
-      linkedScopeAssetIds: [1],
+      linkedScopeAssetIds: [scopeAsset.id],
       readiness: {
         ready: false,
         blockers: [
@@ -71,7 +74,7 @@ describe("finding service", () => {
         details_json: string;
       }>;
 
-    expect(linkedAssets).toEqual([{ finding_id: 1, scope_asset_id: 1 }]);
+    expect(linkedAssets).toEqual([{ finding_id: finding.id, scope_asset_id: scopeAsset.id }]);
     expect(activity).toHaveLength(1);
     expect(activity[0]).toMatchObject({
       actor: "tester",

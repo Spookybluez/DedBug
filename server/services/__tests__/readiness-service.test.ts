@@ -4,7 +4,6 @@ import { evaluateReadiness } from "../readiness-service";
 describe("readiness service", () => {
   test("blocks submission when required sections are missing", () => {
     const result = evaluateReadiness({
-      title: "IDOR on billing page",
       summary: "",
       reproductionSteps: "",
       impactStatement: "",
@@ -26,7 +25,6 @@ describe("readiness service", () => {
 
   test("adds exclusion warnings for exclusion rules", () => {
     const result = evaluateReadiness({
-      title: "IDOR on billing page",
       summary: "Summary",
       reproductionSteps: "Repro",
       impactStatement: "Impact",

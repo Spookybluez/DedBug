@@ -23,6 +23,9 @@ describe("finding routes", () => {
       scopeAssets: [{ assetType: "domain", identifier: "route.example.com", notes: "Primary" }],
       policyRules: [{ ruleType: "exclusion", title: "No spam", description: "Mass spam prohibited" }],
     });
+    const scopeAsset = db
+      .prepare("select id from scope_assets where program_id = ? order by id limit 1")
+      .get(program.id) as { id: number };
 
     const response = await app.inject({
       method: "POST",
@@ -37,7 +40,7 @@ describe("finding routes", () => {
         reproductionSteps: "1. Log in\n2. Change the invoice id",
         impactStatement: "Sensitive billing data is exposed.",
         affectedAssetSummary: "Billing page",
-        linkedScopeAssetIds: [1],
+        linkedScopeAssetIds: [scopeAsset.id],
       },
     });
 
