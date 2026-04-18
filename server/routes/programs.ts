@@ -1,14 +1,18 @@
 import type { FastifyInstance } from "fastify";
-import type { CreateProgramInput } from "../services/program-service";
+import type { CreateProgramInput, ProgramRecord } from "../services/program-service";
 
 type ProgramService = {
-  create(input: CreateProgramInput): unknown;
+  create(input: CreateProgramInput): ProgramRecord;
+};
+
+type ProgramsRoute = {
+  Body: CreateProgramInput;
+  Reply: ProgramRecord;
 };
 
 export function registerProgramRoutes(app: FastifyInstance, programService: ProgramService) {
-  app.post("/programs", async (request, reply) => {
-    const body = request.body as CreateProgramInput;
-    const program = programService.create(body);
+  app.post<ProgramsRoute>("/programs", async (request, reply) => {
+    const program = programService.create(request.body);
     return reply.code(201).send(program);
   });
 }
