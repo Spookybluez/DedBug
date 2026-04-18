@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { FindingsPage } from "../features/findings/FindingsPage";
 import { ProgramsPage } from "../features/programs/ProgramsPage";
 
 export const router = createBrowserRouter([
@@ -15,6 +16,10 @@ export const router = createBrowserRouter([
       {
         path: "programs",
         element: <ProgramsPage />,
+      },
+      {
+        path: "findings",
+        element: <FindingsPage />,
       },
     ],
   },
