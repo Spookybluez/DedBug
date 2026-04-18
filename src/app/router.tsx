@@ -3,6 +3,8 @@ import { App } from "./App";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { FindingsPage } from "../features/findings/FindingsPage";
 import { ProgramsPage } from "../features/programs/ProgramsPage";
+import { ReportsPage } from "../features/reports/ReportsPage";
+import { TasksPage } from "../features/tasks/TasksPage";
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +22,14 @@ export const router = createBrowserRouter([
       {
         path: "findings",
         element: <FindingsPage />,
+      },
+      {
+        path: "reports",
+        element: <ReportsPage />,
+      },
+      {
+        path: "tasks",
+        element: <TasksPage />,
       },
     ],
   },

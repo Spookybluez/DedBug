@@ -75,6 +75,14 @@ create table if not exists report_drafts (
   last_edited_at text not null
 );
 
+create table if not exists report_exports (
+  id integer primary key,
+  finding_id integer not null references findings(id) on delete cascade,
+  export_path text not null,
+  manifest_path text not null,
+  created_at text not null
+);
+
 create table if not exists submissions (
   id integer primary key,
   finding_id integer not null references findings(id) on delete cascade,
