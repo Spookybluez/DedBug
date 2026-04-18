@@ -1,13 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { App } from "../../app/App";
+import { ProgramsPage } from "./ProgramsPage";
 
-test("renders the workspace title", () => {
-  render(
-    <MemoryRouter>
-      <App />
-    </MemoryRouter>,
-  );
+test("shows the create program form labels", () => {
+  render(<ProgramsPage />);
 
-  expect(screen.getByText("Bug Bounty Workspace")).toBeInTheDocument();
+  expect(screen.getByLabelText("Program name")).toBeInTheDocument();
+  expect(screen.getByLabelText("Platform")).toBeInTheDocument();
+  expect(screen.getByLabelText("Program deadline")).toBeInTheDocument();
 });

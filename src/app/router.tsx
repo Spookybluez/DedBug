@@ -1,9 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import { App } from "./App";
-
-function HomeRoute() {
-  return <p>Open a program to start tracking scope, findings, and reports.</p>;
-}
+import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { ProgramsPage } from "../features/programs/ProgramsPage";
 
 export const router = createBrowserRouter([
   {
@@ -12,7 +10,11 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <HomeRoute />,
+        element: <DashboardPage />,
+      },
+      {
+        path: "programs",
+        element: <ProgramsPage />,
       },
     ],
   },
