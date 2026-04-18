@@ -1,9 +1,8 @@
 import Fastify from "fastify";
-import { createProgramService } from "./services/program-service";
 import { registerProgramRoutes } from "./routes/programs";
-import type Database from "better-sqlite3";
+import type { AppDependencies } from "./contracts/programs";
 
-export function createApp(db: Database.Database) {
+export function createApp(deps: AppDependencies) {
   const app = Fastify({
     logger: false,
   });
@@ -12,7 +11,7 @@ export function createApp(db: Database.Database) {
     return { ok: true };
   });
 
-  registerProgramRoutes(app, createProgramService(db));
+  registerProgramRoutes(app, deps.programService);
 
   return app;
 }

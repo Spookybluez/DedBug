@@ -1,11 +1,14 @@
 import { describe, expect, test } from "vitest";
 import { createApp } from "../../app";
 import { createInMemoryDb } from "../../db";
+import { createProgramService } from "../../services/program-service";
 
 describe("program routes", () => {
   test("POST /programs returns the created program", async () => {
     const db = createInMemoryDb();
-    const app = createApp(db);
+    const app = createApp({
+      programService: createProgramService(db),
+    });
 
     const response = await app.inject({
       method: "POST",

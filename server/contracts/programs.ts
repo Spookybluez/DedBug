@@ -27,3 +27,11 @@ export type ProgramResponse = CreateProgramRequest & {
   createdAt: string;
   updatedAt: string;
 };
+
+export type ProgramService = {
+  create(input: CreateProgramRequest): ProgramResponse;
+};
+
+export type AppDependencies = {
+  programService: ProgramService;
+};

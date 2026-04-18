@@ -1,8 +1,11 @@
 import { createApp } from "./app";
 import { createDb } from "./db";
+import { createProgramService } from "./services/program-service";
 
 const db = createDb("data.sqlite");
-const app = createApp(db);
+const app = createApp({
+  programService: createProgramService(db),
+});
 
 const start = async () => {
   try {

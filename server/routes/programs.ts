@@ -1,9 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import type { CreateProgramRequest, ProgramResponse } from "../contracts/programs";
-
-type ProgramService = {
-  create(input: CreateProgramRequest): ProgramResponse;
-};
+import type { CreateProgramRequest, ProgramResponse, ProgramService } from "../contracts/programs";
 
 type ProgramsRoute = {
   Body: CreateProgramRequest;
