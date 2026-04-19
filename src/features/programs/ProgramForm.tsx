@@ -8,6 +8,30 @@ type ProgramFormProps = {
 };
 
 export function ProgramForm({ defaultValues, disabled, onSubmit }: ProgramFormProps) {
+  function parseScopeAssets(rawValue: FormDataEntryValue | null) {
+    return String(rawValue ?? "")
+      .split(/\r?\n/)
+      .map((identifier) => identifier.trim())
+      .filter(Boolean)
+      .map((identifier) => ({ assetType: "domain", identifier, notes: "" }));
+  }
+
+  function parsePolicyRules(rawValue: FormDataEntryValue | null) {
+    return String(rawValue ?? "")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [title, ...descriptionParts] = line.split(":");
+
+        return {
+          ruleType: "policy",
+          title: title.trim(),
+          description: descriptionParts.join(":").trim(),
+        };
+      });
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -15,7 +39,13 @@ export function ProgramForm({ defaultValues, disabled, onSubmit }: ProgramFormPr
     const values: ProgramFormValues = {
       name: String(formData.get("name") ?? ""),
       platform: String(formData.get("platform") ?? ""),
+      programUrl: String(formData.get("programUrl") ?? ""),
+      disclosurePolicySummary: String(formData.get("disclosurePolicySummary") ?? ""),
+      rewardNotes: String(formData.get("rewardNotes") ?? ""),
+      responseSlaNotes: String(formData.get("responseSlaNotes") ?? ""),
       deadlineAt: String(formData.get("deadlineAt") ?? ""),
+      scopeAssets: parseScopeAssets(formData.get("scopeAssets")),
+      policyRules: parsePolicyRules(formData.get("policyRules")),
     };
 
     onSubmit?.(values, event);
@@ -48,12 +78,74 @@ export function ProgramForm({ defaultValues, disabled, onSubmit }: ProgramFormPr
       </label>
 
       <label className="field">
+        <span className="field__label">Program URL</span>
+        <input
+          className="field__control"
+          type="url"
+          name="programUrl"
+          autoComplete="off"
+          defaultValue={defaultValues?.programUrl}
+          disabled={disabled}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">Disclosure policy summary</span>
+        <textarea
+          className="field__control"
+          name="disclosurePolicySummary"
+          defaultValue={defaultValues?.disclosurePolicySummary}
+          disabled={disabled}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">Reward notes</span>
+        <textarea
+          className="field__control"
+          name="rewardNotes"
+          defaultValue={defaultValues?.rewardNotes}
+          disabled={disabled}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">Response SLA notes</span>
+        <textarea
+          className="field__control"
+          name="responseSlaNotes"
+          defaultValue={defaultValues?.responseSlaNotes}
+          disabled={disabled}
+        />
+      </label>
+
+      <label className="field">
         <span className="field__label">Program deadline</span>
         <input
           className="field__control"
           type="date"
           name="deadlineAt"
           defaultValue={defaultValues?.deadlineAt}
+          disabled={disabled}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">In-scope assets</span>
+        <textarea
+          className="field__control"
+          name="scopeAssets"
+          placeholder="One asset per line"
+          disabled={disabled}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">Policy rules</span>
+        <textarea
+          className="field__control"
+          name="policyRules"
+          placeholder="Title: description"
           disabled={disabled}
         />
       </label>

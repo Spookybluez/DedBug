@@ -5,6 +5,7 @@ import { createFindingService } from "./services/finding-service";
 import { createProgramService } from "./services/program-service";
 import { createReportService } from "./services/report-service";
 import { createTaskService } from "./services/task-service";
+import { serverListenOptions } from "./listen-options";
 
 const db = createDb("data.sqlite");
 const app = createApp({
@@ -17,8 +18,8 @@ const app = createApp({
 
 const start = async () => {
   try {
-    await app.listen({ port: 3001, host: "0.0.0.0" });
-    console.log("Fastify listening on http://localhost:3001");
+    await app.listen(serverListenOptions);
+    console.log(`Fastify listening on http://${serverListenOptions.host}:${serverListenOptions.port}`);
   } catch (error) {
     console.error(error);
     process.exit(1);

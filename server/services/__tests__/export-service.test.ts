@@ -52,4 +52,24 @@ describe("export service", () => {
     expect(fs.existsSync(first.manifestPath)).toBe(true);
     expect(fs.existsSync(second.manifestPath)).toBe(true);
   });
+
+  test("does not write export files when the finding does not exist", () => {
+    const db = createInMemoryDb();
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "dedbug-export-service-"));
+    tempRoots.push(rootDir);
+    const exportService = createExportService(db, createFsStore(rootDir));
+
+    expect(() =>
+      exportService.createBundleExport({
+        findingId: 404,
+        title: "Missing finding export",
+        exportPath: "exports/missing-finding",
+        reportPath: "exports/missing-finding/report.md",
+        evidence: [],
+        generatedAt: "2026-04-18T12:34:56.000Z",
+      }),
+    ).toThrow("finding not found");
+
+    expect(fs.existsSync(path.join(rootDir, "exports", "missing-finding"))).toBe(false);
+  });
 });

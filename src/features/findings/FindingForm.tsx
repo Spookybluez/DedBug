@@ -8,12 +8,19 @@ type FindingFormProps = {
 };
 
 export function FindingForm({ defaultValues, disabled, onSubmit }: FindingFormProps = {}) {
+  function parseScopeAssetIds(rawValue: FormDataEntryValue | null) {
+    return String(rawValue ?? "")
+      .split(",")
+      .map((value) => Number(value.trim()))
+      .filter((value) => Number.isInteger(value) && value > 0);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
     const values: FindingFormValues = {
-      id: Number(formData.get("id") ?? 0),
+      programId: Number(formData.get("programId") ?? 0),
       title: String(formData.get("title") ?? ""),
       summary: String(formData.get("summary") ?? ""),
       severity: String(formData.get("severity") ?? ""),
@@ -22,6 +29,7 @@ export function FindingForm({ defaultValues, disabled, onSubmit }: FindingFormPr
       reproductionSteps: String(formData.get("reproductionSteps") ?? ""),
       impactStatement: String(formData.get("impactStatement") ?? ""),
       affectedAssetSummary: String(formData.get("affectedAssetSummary") ?? ""),
+      linkedScopeAssetIds: parseScopeAssetIds(formData.get("linkedScopeAssetIds")),
     };
 
     onSubmit?.(values, event);
@@ -31,12 +39,12 @@ export function FindingForm({ defaultValues, disabled, onSubmit }: FindingFormPr
     <form className="panel panel--accent finding-form" onSubmit={handleSubmit}>
       <h2>Finding Details</h2>
       <label className="field">
-        <span className="field__label">Finding ID</span>
+        <span className="field__label">Program ID</span>
         <input
           className="field__control"
           type="number"
-          name="id"
-          defaultValue={defaultValues?.id}
+          name="programId"
+          defaultValue={defaultValues?.programId}
           disabled={disabled}
         />
       </label>
@@ -113,6 +121,17 @@ export function FindingForm({ defaultValues, disabled, onSubmit }: FindingFormPr
           className="field__control"
           name="affectedAssetSummary"
           defaultValue={defaultValues?.affectedAssetSummary}
+          disabled={disabled}
+        />
+      </label>
+      <label className="field">
+        <span className="field__label">Linked scope asset IDs</span>
+        <input
+          className="field__control"
+          type="text"
+          name="linkedScopeAssetIds"
+          placeholder="Example: 1, 2"
+          defaultValue={defaultValues?.linkedScopeAssetIds?.join(", ")}
           disabled={disabled}
         />
       </label>

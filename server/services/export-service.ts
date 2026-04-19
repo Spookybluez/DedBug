@@ -71,9 +71,20 @@ export function createExportService(
     from report_exports
     where id = ?
   `);
+  const selectFinding = db.prepare(`
+    select id
+    from findings
+    where id = ?
+  `);
 
   return {
     createBundleExport(input) {
+      const finding = selectFinding.get(input.findingId);
+
+      if (!finding) {
+        throw new Error("finding not found");
+      }
+
       const createdAt = input.generatedAt ?? new Date().toISOString();
       exportAttempt += 1;
       fsStore.ensureDir(input.exportPath);

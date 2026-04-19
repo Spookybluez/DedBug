@@ -1,7 +1,21 @@
 export type ProgramFormValues = {
   name: string;
   platform: string;
+  programUrl: string;
+  disclosurePolicySummary: string;
+  rewardNotes: string;
+  responseSlaNotes: string;
   deadlineAt: string;
+  scopeAssets: Array<{
+    assetType: string;
+    identifier: string;
+    notes: string;
+  }>;
+  policyRules: Array<{
+    ruleType: string;
+    title: string;
+    description: string;
+  }>;
 };
 
 export type ReadinessResult = {
@@ -61,7 +75,7 @@ export type Finding = {
 };
 
 export type FindingFormValues = {
-  id: number;
+  programId: number;
   title: string;
   summary: string;
   severity: string;
@@ -70,4 +84,5 @@ export type FindingFormValues = {
   reproductionSteps: string;
   impactStatement: string;
   affectedAssetSummary: string;
+  linkedScopeAssetIds: number[];
 };
