@@ -10,6 +10,44 @@ export type ReadinessResult = {
   warnings: string[];
 };
 
+export type ReportDraftSummary = {
+  id: number;
+  findingId: number;
+  templateName: string;
+  title: string;
+  lastEditedAt: string;
+};
+
+export type ReportsResponse = {
+  drafts: ReportDraftSummary[];
+};
+
+export type TaskSummary = {
+  id: number;
+  relatedType: string;
+  relatedId: number;
+  title: string;
+  dueAt: string;
+  status: string;
+  automationSource: string;
+};
+
+export type TasksResponse = {
+  tasks: TaskSummary[];
+};
+
+export type RecentlyUpdatedFinding = {
+  findingId: number;
+  title: string;
+  status: string;
+  updatedAt: string;
+};
+
+export type DashboardResponse = {
+  overdueFollowUps: TaskSummary[];
+  recentlyUpdatedFindings: RecentlyUpdatedFinding[];
+};
+
 export type Finding = {
   id: number;
   title: string;

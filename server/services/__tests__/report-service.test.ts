@@ -14,7 +14,15 @@ describe("report service", () => {
     });
 
     expect(report).toContain("# IDOR on billing page");
+    expect(report).toContain("## Summary");
+    expect(report).toContain("Users can access invoices that do not belong to them.");
+    expect(report).toContain("## Affected Asset");
+    expect(report).toContain("billing.example.com");
     expect(report).toContain("## Reproduction Steps");
+    expect(report).toContain("1. Log in");
+    expect(report).toContain("## Impact");
+    expect(report).toContain("Leads to cross-account data exposure.");
     expect(report).toContain("## Evidence");
+    expect(report).toContain("- Screenshot: evidence/screenshot.png");
   });
 });
