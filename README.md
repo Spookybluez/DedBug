@@ -5,11 +5,13 @@ Local-first workspace for tracking authorized bounty programs, findings, evidenc
 ## Run
 
 1. `npm install`
-2. `npm run dev:server`
-3. `npm run dev`
+2. `npm run test:e2e:install`
+3. `npm run dev:server`
+4. `npm run dev`
 
 ## Verify
 
 - `npm run test`
+- `npm run test:e2e:install`
 - `npm run test:e2e`
 - `npm run build`

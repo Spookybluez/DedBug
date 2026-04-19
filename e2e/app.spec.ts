@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test("creates a program and opens the findings workflow", async ({ page }) => {
+test("opens the workspace shell with API-backed dashboard data", async ({ page }) => {
   await page.goto("http://localhost:5173");
   await expect(page.getByText("Bug Bounty Workspace")).toBeVisible();
+  await expect(page.getByText("No overdue follow-ups right now.")).toBeVisible();
 
   await page.goto("http://localhost:5173/programs");
   await page.getByLabel("Program name").fill("Acme Bounty");
