@@ -55,6 +55,8 @@ export function createExportService(
   db: Database.Database,
   fsStore: FsStore = createFsStore(),
 ): ExportService {
+  let exportAttempt = 0;
+
   const insertReportExport = db.prepare(`
     insert into report_exports (
       finding_id,
@@ -73,9 +75,11 @@ export function createExportService(
   return {
     createBundleExport(input) {
       const createdAt = input.generatedAt ?? new Date().toISOString();
+      exportAttempt += 1;
       fsStore.ensureDir(input.exportPath);
+      const manifestSuffix = `${createdAt.replace(/[:.]/g, "-")}-${exportAttempt}`;
       const manifestPath = fsStore.writeJson(
-        `${input.exportPath}/manifest.json`,
+        `${input.exportPath}/manifest-${manifestSuffix}.json`,
         createExportManifest({ ...input, generatedAt: createdAt }),
       );
       const result = insertReportExport.run(input.findingId, input.exportPath, manifestPath, createdAt);

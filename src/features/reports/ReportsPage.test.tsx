@@ -41,4 +41,12 @@ describe("ReportsPage", () => {
 
     expect(await screen.findByText("No report drafts yet.")).toBeInTheDocument();
   });
+
+  test("shows a fetch error instead of the empty state when loading fails", async () => {
+    mockedGetJson.mockRejectedValue(new Error("network down"));
+
+    render(<ReportsPage />);
+
+    expect(await screen.findByText("Unable to load report drafts.")).toBeInTheDocument();
+  });
 });

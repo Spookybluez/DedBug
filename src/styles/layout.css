@@ -80,6 +80,14 @@ select {
   background: rgba(4, 8, 6, 0.5);
 }
 
+.panel__error {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgba(255, 107, 139, 0.45);
+  border-radius: 14px;
+  background: rgba(30, 8, 14, 0.72);
+  color: var(--danger);
+}
+
 .panel__list {
   display: grid;
   gap: 0.75rem;

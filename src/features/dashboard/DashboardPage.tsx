@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { getJson } from "../../lib/api";
 import type { DashboardResponse } from "../../lib/types";
 
-const emptyDashboard: DashboardResponse = {
-  overdueFollowUps: [],
-  recentlyUpdatedFindings: [],
-};
+type DashboardLoadState =
+  | { status: "loading" }
+  | { status: "ready"; data: DashboardResponse }
+  | { status: "error"; message: string };
 
 export function DashboardPage() {
-  const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+  const [state, setState] = useState<DashboardLoadState>({ status: "loading" });
 
   useEffect(() => {
     let active = true;
@@ -16,12 +16,12 @@ export function DashboardPage() {
     getJson<DashboardResponse>("/dashboard")
       .then((response) => {
         if (active) {
-          setDashboard(response);
+          setState({ status: "ready", data: response });
         }
       })
       .catch(() => {
         if (active) {
-          setDashboard(emptyDashboard);
+          setState({ status: "error", message: "Unable to load dashboard summaries." });
         }
       });
 
@@ -30,16 +30,19 @@ export function DashboardPage() {
     };
   }, []);
 
-  const overdueFollowUps = dashboard?.overdueFollowUps ?? [];
-  const recentlyUpdatedFindings = dashboard?.recentlyUpdatedFindings ?? [];
+  const overdueFollowUps = state.status === "ready" ? state.data.overdueFollowUps : [];
+  const recentlyUpdatedFindings =
+    state.status === "ready" ? state.data.recentlyUpdatedFindings : [];
 
   return (
     <section className="panel-grid">
       <article className="panel">
         <h2>Overdue Follow-Ups</h2>
         <p>Stay ahead of triage responses and disclosure deadlines.</p>
-        {!dashboard ? (
+        {state.status === "loading" ? (
           <p className="panel__empty">Loading overdue follow-ups...</p>
+        ) : state.status === "error" ? (
+          <p className="panel__error">{state.message}</p>
         ) : overdueFollowUps.length > 0 ? (
           <div className="panel__list">
             {overdueFollowUps.map((task) => (
@@ -57,8 +60,10 @@ export function DashboardPage() {
       <article className="panel panel--accent">
         <h2>Recently Updated Findings</h2>
         <p>Track what changed last and what is closest to submission-ready.</p>
-        {!dashboard ? (
+        {state.status === "loading" ? (
           <p className="panel__empty">Loading recently updated findings...</p>
+        ) : state.status === "error" ? (
+          <p className="panel__error">{state.message}</p>
         ) : recentlyUpdatedFindings.length > 0 ? (
           <div className="panel__list">
             {recentlyUpdatedFindings.map((finding) => (

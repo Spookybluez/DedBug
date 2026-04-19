@@ -8,7 +8,18 @@ export type FsStore = {
 };
 
 export function createFsStore(rootDir = process.cwd()): FsStore {
-  const resolvePath = (targetPath: string) => path.resolve(rootDir, targetPath);
+  const resolvedRoot = path.resolve(rootDir);
+
+  const resolvePath = (targetPath: string) => {
+    const resolvedPath = path.resolve(resolvedRoot, targetPath);
+    const relativePath = path.relative(resolvedRoot, resolvedPath);
+
+    if (relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
+      throw new Error(`Path escapes root: ${targetPath}`);
+    }
+
+    return resolvedPath;
+  };
 
   const ensureDir = (dirPath: string) => {
     const resolvedPath = resolvePath(dirPath);
